@@ -1,0 +1,9 @@
+{
+  "name": "Silent Typing",
+  "description": "Stops your typing indicator from being sent, so others never see \"is typing...\". Includes an on/off switch in the plugin settings.",
+  "version": "1.0.0",
+  "authors": [{ "name": "kkaixzz", "id": "0" }],
+  "main": "index.js",
+  "hash": "silent-typing-1.0.0",
+  "vendetta": { "icon": "ic_chat_bubble_16px" }
+}
