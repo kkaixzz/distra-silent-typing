@@ -1,55 +1,63 @@
 # Silent Typing
 
-A small plugin for **[Distra](https://github.com/OMetaVR/Distra)**, the iOS Discord mod, that stops your typing indicator from being sent. Other people no longer see "*you* is typing..." while you write. Your messages are sent as normal; only the live indicator is hidden.
+A single-file plugin for **[Distra](https://github.com/OMetaVR/Distra)**, the iOS Discord mod, that stops your typing indicator from being sent. Other people no longer see "*you* is typing..." while you write. Your messages are sent as normal; only the live indicator is hidden.
 
-There is an on/off switch in the plugin's settings, so you can turn it off again without uninstalling.
-
-> It is written in the Vendetta plugin format, which Distra runs natively. It should also work in other Vendetta-family mods (Bunny, Revenge, Kettu, Vendetta).
+There is an on/off switch in the plugin's settings page (on by default), so you can turn it off again without uninstalling.
 
 ## Install in Distra
 
-1. Open Discord, then **Settings > Distra** and go to the plugins page.
-2. Choose to install a plugin from a URL and paste this (keep the trailing slash):
+Plugin file (raw URL):
 
-   ```
-   https://raw.githubusercontent.com/kkaixzz/distra-silent-typing/main/
-   ```
+```
+https://raw.githubusercontent.com/kkaixzz/distra-silent-typing/main/SilentTyping.js
+```
 
-3. If Distra asks which plugin type it is, pick **Vendetta**. It normally detects this from the manifest.
-4. Enable **Silent Typing**. Open its settings to flip **Hide my typing indicator** (on by default).
+1. In Discord open **Settings > Distra > Plugins**.
+2. Tap **Install plugin** and paste the URL above.
+3. Distra sees that the URL ends in `.js` and installs it as a single-file plugin (the Enmity/Aliucord type in Distra's "Plugin type" list). If you used the advanced install and it asks for the type, pick that one.
+4. Enable **Silent Typing**, then open its settings page to use the **Hide my typing indicator** switch.
 
-The exact menu names can differ between Distra versions. The link above points to a folder with `manifest.json` and `index.js`, which is the format Distra's Vendetta loader installs from.
+The button labels can differ between Distra versions. The install prompt in Distra's source reads "Plugin URL (folder with manifest.json, or a .js file)".
 
-To test it, start typing in a DM from your phone while a friend watches the same chat on another device. They should see no typing indicator.
+To try it, type in a DM from your phone while a friend watches the same chat on another device. They should not see a typing indicator.
+
+### If you installed the earlier version
+
+The first version of this repo was a folder plugin (`manifest.json` + `index.js`, installed from a folder URL). That layout has been removed. Uninstall the old entry in Distra and install `SilentTyping.js` as above.
+
+## How Distra loads a single `.js` plugin
+
+This is taken from Distra's source (`src/plugins/manager.ts`, `src/plugins/flavors/enmity.ts` and `src/compat/enmity.ts`):
+
+- A URL ending in `.js` is installed as a single-file plugin. Nothing else is downloaded; there is no `manifest.json`.
+- Distra evaluates the file, and the file must call `window.enmity.plugins.registerPlugin(plugin)`.
+- Distra reads the plugin's `name`, `description` and `version` straight from the source text, so they are plain string literals at the top of the plugin object.
+- The plugin object has `onStart()`, `onStop()` and `getSettingsPanel()`. The settings page is that panel, and the switch value is stored with Enmity's settings API under the plugin name.
+- With auto-update on (the default), Distra re-downloads the file when it checks for updates.
+
+`SilentTyping.js` is plain ES5-style JavaScript with no imports and no build step.
+
+## How it works
+
+When you type, Discord calls `startTyping(channelId)` on its typing module, which tells the server you are typing. The plugin finds that module with `getByProps("startTyping", "stopTyping")` and replaces `startTyping` with the patcher's `instead`. While the switch is on the call returns without doing anything, so no event is sent. While it is off, the original function runs unchanged. Stopping the plugin removes the patch. If the typing module can't be found, the plugin fails to start with a clear error instead of doing nothing silently.
+
+It does not touch your messages, read state, presence or any other account behaviour.
 
 ## Files
 
 | File | Purpose |
 | --- | --- |
-| `manifest.json` | Plugin metadata the loader reads: name, description, author, entry file (`main`), `hash` and icon. |
-| `index.js` | The plugin. Plain JavaScript, no build step. |
+| `SilentTyping.js` | The whole plugin, including its name, version, description, author and settings panel. |
 | `LICENSE` | MIT license. |
 
-## How it works
+## Status and caveats
 
-When you type, Discord calls `startTyping(channelId)` on its typing module, which tells the server you are typing. The plugin finds that module with `findByProps("startTyping", "stopTyping")` and replaces `startTyping` using the patcher's `instead`. While the switch is on the call returns without doing anything, so no event is sent. While it is off, the original function runs unchanged. Unloading the plugin removes the patch.
-
-It does not touch your messages, read state, presence or any other account behaviour.
-
-## Building
-
-Nothing to build: `index.js` is shipped as is. It is a single expression (an immediately-invoked function) because Vendetta-family loaders evaluate plugin files as `vendetta => { return <file> }`, so the file must start with `(` and not with a comment.
-
-## Updating
-
-Loaders compare the `hash` field in `manifest.json` to decide whether a plugin changed. If you edit `index.js`, change `hash` (for example `silent-typing-1.0.1`) and bump `version` too. GitHub's raw host can cache files for a few minutes.
-
-## Notes and caveats
-
-- Distra ships a built-in plugin called **No typing** that does a similar thing. Do not enable both at once; they patch the same function.
-- Written against the documented Vendetta plugin API and Distra's compatibility layer. It has not been run on a device by the author, so please open an issue if it misbehaves on your Discord version. If Discord renames its typing module in a future update, the plugin logs a message and does nothing instead of crashing.
+- **Not tested on a device.** The format was checked by reading Distra's source and a real compiled Enmity plugin, but I have not run this plugin in Discord or in Distra. Please open an issue if something is wrong on your Discord version.
+- The settings page tries Discord's current design-system switch row first, then legacy form rows, then a plain React Native switch. Which one appears depends on your Discord version and has not been checked on a device.
+- Compatibility is only claimed for **Distra**. The file uses the Enmity plugin format, which Distra implements, but it has not been tried on any other client.
+- Distra ships a built-in plugin called **No typing** that patches the same function. Do not enable both.
 - Client mods are unofficial and are against Discord's Terms of Service. Use them at your own risk.
 
 ## Credits and license
 
-MIT licensed, see [LICENSE](LICENSE). The plugin format and patcher API come from the [Vendetta](https://github.com/vendetta-mod) family of mods, and Distra is by [OMetaVR](https://github.com/OMetaVR/Distra). The idea of patching `startTyping` is the same one used by other "no typing" plugins such as redstonekasi's; this is an independent implementation with a settings switch. This project is not affiliated with Discord or Distra.
+MIT licensed, see [LICENSE](LICENSE). Distra is by [OMetaVR](https://github.com/OMetaVR/Distra). The idea of patching `startTyping` is the same one used by other "no typing" plugins such as redstonekasi's; this is an independent implementation with a settings switch. This project is not affiliated with Discord or Distra.
