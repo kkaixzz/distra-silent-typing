@@ -1,93 +1,84 @@
-# Silent Typing
+# Silent Typing (toolkit) for Distra
 
-A single-file plugin for **[Distra](https://github.com/OMetaVR/Distra)**, the iOS Discord mod, that stops your typing indicator from being sent. Other people no longer see "*you* is typing..." while you write. Your messages are sent as normal; only the live indicator is hidden.
+A single-file JavaScript plugin for [Distra](https://github.com/OMetaVR/Distra), the iOS Discord mod.
 
-- **On/off switch** in the plugin's settings page (on by default).
-- **Floating window** (new in 2.1.0): a small draggable `Silent: ON` / `Silent: OFF` pill over Discord. Tap it to switch Silent Typing without opening Settings, drag it anywhere. It can be hidden from the plugin settings.
+**Version 3.0.0.** Silent Typing still works exactly as before and is **on by default**. On top of it there are **99 optional features** (100 in total). Every one of them is switched on or off **only from the plugin's settings page**, and all the new ones start **off**.
 
-## Install in Distra
+> The floating ON/OFF window from 2.1.0 has been removed, along with its "Show floating window" switch.
 
-Plugin file (raw URL):
+## Install / update
 
-```
-https://raw.githubusercontent.com/kkaixzz/distra-silent-typing/main/SilentTyping.js
-```
+The install link has not changed. If you already have the plugin, update it in Distra (or remove it and add it again). If not:
 
-1. In Discord open **Settings > Distra > Plugins**.
-2. Tap **Install plugin** and paste the URL above.
-3. Distra sees that the URL ends in `.js` and installs it as a single-file plugin (the Enmity/Aliucord type in Distra's "Plugin type" list). If you used the advanced install and it asks for the type, pick that one.
-4. Enable **Silent Typing**. Open its settings page for the switches.
+1. Open Discord with Distra, go to **Settings > Distra > Plugins**.
+2. Tap **+** (install plugin) and paste:
 
-The button labels can differ between Distra versions. The install prompt in Distra's source reads "Plugin URL (folder with manifest.json, or a .js file)".
+   ```
+   https://raw.githubusercontent.com/kkaixzz/distra-silent-typing/main/SilentTyping.js
+   ```
 
-### Updating from an earlier version
+3. Distra sees the `.js` link and installs it as a single-file plugin. If it asks for a plugin type, choose **Enmity**.
+4. Enable **Silent Typing**, then tap it to open its settings.
 
-Open the plugin's page in Distra and use its update button. That re-downloads `SilentTyping.js` and restarts the plugin. Distra only reads the version from the file's text, so the version shown changes from `2.0.0` to `2.1.0`. If the floating window does not show up right after the update, restart Discord once. GitHub's raw files can be cached for a few minutes, so an update pushed a moment ago may take a little while to arrive.
+There is no build step. `SilentTyping.js` is the whole plugin.
 
-If you installed the very first version of this repo (a folder with `manifest.json` and `index.js`), uninstall it and install `SilentTyping.js` as above.
+## Settings page
 
-## Using the floating window
+- A **search box** filters the features by name or description.
+- **Turn all off** turns every feature off, Silent Typing included.
+- **Reset to defaults** turns Silent Typing back on, everything else off, and clears the signature and keyword fields.
+- Every feature has its own switch and a one-line description. Changes apply immediately, with no restart.
+- If a feature cannot hook into your Discord version, its description shows **"Not available on this Discord version"**. The other features carry on as normal.
 
-- It shows **Silent: ON** (green) or **Silent: OFF** (red).
-- **Tap** it to switch typing hide on or off. The settings switch follows immediately, and the other way round.
-- **Drag** it anywhere on the screen. It stays inside the screen edges. Where you leave it is remembered.
-- The on/off state and the position are saved in the plugin settings, so they survive restarts.
-- Turn it off with **Show floating window** in the plugin settings. Typing hide is not affected by that setting.
+Each feature has its own patches and is started and stopped separately inside try/catch, so one broken feature cannot break the others or Silent Typing. Failures are only logged quietly to the console.
 
-To try typing hide, type in a DM from your phone while a friend watches the same chat on another device. They should not see a typing indicator.
+## The 100 features
 
-## How Distra loads a single `.js` plugin
+### Privacy (4)
+| Feature | What it does |
+|---|---|
+| Silent Typing (on by default) | Others never see that you are typing |
+| Strip tracking from links | Removes utm_*, fbclid, gclid, si (YouTube/Spotify), s/t (X), TikTok and Reddit share params from links you send or edit |
+| Defuse @everyone and @here | Sends them as plain text so they never ping |
+| Never show as idle | Discord won't switch you to idle (same approach as the NoIdle plugin) |
 
-This is taken from Distra's source (`src/plugins/manager.ts`, `src/plugins/flavors/enmity.ts` and `src/compat/enmity.ts`):
+### Links you send (9)
+fxtwitter for X/Twitter posts, vxtiktok for TikTok videos, rxddit for Reddit posts, fxbsky for Bluesky posts, YouTube Shorts turned into normal watch links, short Amazon `/dp/ID` links, unwrapped Google AMP links, desktop Wikipedia links, and sending links without previews (wrapped in `< >`).
 
-- A URL ending in `.js` is installed as a single-file plugin. Nothing else is downloaded; there is no `manifest.json` and therefore no manifest hash to update. Updates are picked up by downloading the file again.
-- Distra evaluates the file, and the file must call `window.enmity.plugins.registerPlugin(plugin)`.
-- Distra reads the plugin's `name`, `description` and `version` straight from the source text, so they are plain string literals at the top of the plugin object.
-- The plugin object has `onStart()`, `onStop()` and `getSettingsPanel()`. Settings are stored with Enmity's settings API under the plugin name.
+### Writing helpers (12)
+Capitalize first letter, capitalize sentences, end with a period, capitalize a lone "i", tidy spaces, straight quotes, fix about 30 common typos, calm punctuation (`!!!!` becomes `!`), typographic arrows, emoticons to emoji, clean language (masks swear words), and a message signature (with a text field).
 
-`SilentTyping.js` is plain JavaScript with no imports and no build step.
+### Text styles, fun (19)
+UwU, small caps, fullwidth, mocking case, reverse, upside down, leetspeak, bubble letters, clap between words, pirate speak, all lowercase, ALL CAPS, bold, italic, strikethrough, spoiler, quote, sparkles, and "actually" (☝️🤓).
+
+All writing helpers and styles leave code blocks, links, mentions, custom emoji and timestamps alone. If you turn on several styles at once, they stack.
+
+### Appearance and clutter (14)
+Hide others typing, hide blocked users' messages, hide ignored users' messages, hide bot messages, hide join, boost, pin, thread and call notices, hide link previews, hide stickers, a keyword filter (with a text field), hide the gift button and hide the thread button in the chat bar.
+
+### Chat and notifications (2)
+A toast when someone @mentions you, and replies that start with the reply ping switched off (same approach as NoAutoReplyMention).
+
+### Slash commands (40)
+Each command is its own feature. Once switched on, it shows up under **Silent Typing** when you type `/`. Every command has an optional `send` option. Utility and text-tool commands reply only to you by default. Fun commands post in chat by default.
+
+- **Utility (14):** `/calc`, `/timestamp`, `/now`, `/uuid`, `/convert`, `/snowflake`, `/channelinfo`, `/accountage`, `/remindme` (works while Discord stays open), `/color`, `/randomcolor`, `/tip`, `/percent`, `/cleanlink`
+- **Text tools (13):** `/base64`, `/unbase64`, `/morse` (both ways), `/binary` (both ways), `/hex`, `/rot13`, `/caesar`, `/reverse`, `/wordcount`, `/charinfo`, `/urlencode`, `/urldecode`, `/lorem`
+- **Fun (13):** `/roll`, `/flip`, `/8ball`, `/choose`, `/random`, `/kaomoji`, `/mock`, `/spaced`, `/rps`, `/rate`, `/emojify`, `/shuffle`, `/yesno`
 
 ## How it works
 
-### Typing hide
+- **Format:** Distra installs a URL ending in `.js` as a single-file (Enmity-style) plugin. The file calls `window.enmity.plugins.registerPlugin(plugin)`, and Distra reads the name, version and description from it.
+- **Outgoing tools** hook Discord's `sendMessage` (and `editMessage` for link cleaning), the same way the clean-urls plugin does.
+- **Filters** hook the Flux dispatcher, the way HideBlockedAndIgnoredMessages and NoIdle do. The chat-bar buttons are removed the way HideGiftButton does it.
+- **Commands** are registered through Distra's command API and removed again when switched off.
 
-When you type, Discord calls `startTyping(channelId)` on its typing module, which tells the server you are typing. The plugin finds that module with `getByProps("startTyping", "stopTyping")` and replaces `startTyping` with the patcher's `instead`. While the switch is on the call returns without doing anything, so no event is sent. While it is off, the original function runs unchanged. If the typing module can't be found, the plugin fails to start with a clear error. It does not touch your messages, read state, presence or any other account behaviour.
+## Notes
 
-### Floating window: how it is mounted
-
-The plugin does not create a native window. It adds one React element to Discord's own view tree:
-
-1. It wraps React Native's `View.render` with the patcher's `before`. For every View render it does a few cheap checks and returns straight away unless the View is the root view (`style` is an array containing `flex: 1`) whose child is the main navigator (`NativeStackViewInner` with the routes `main` and `modal`).
-2. For that one root view it returns copies of the props with an extra last child: a full-screen layer with `pointerEvents="box-none"` (touches pass through) holding the pill. The incoming props are never modified.
-3. The pill is an `Animated.View` driven by a `PanResponder`. A touch that moves less than 8 points is a tap and toggles Silent Typing; anything more is a drag.
-4. The position is written to the plugin settings when you let go. On load it is read back and clamped to the current screen size.
-5. The pill and the settings page both listen to one small change notifier inside the plugin, so they always show the same state.
-
-Safety and cleanup:
-
-- The overlay is wrapped in an error boundary. If it ever throws while rendering, it hides itself and is switched off for that session; Discord and typing hide keep running.
-- Mounting is done after the typing patch and inside a `try`. If `View.render` can't be patched or the host view isn't found, the plugin runs exactly like 2.0.0 and the settings page tells you the window has not appeared.
-- Only one copy of the overlay can draw, even if more than one view matches.
-- On stop, all patches are removed (`unpatchAll`), the overlay renders nothing, and all listeners are dropped. The plugin adds no timers, native views or global listeners of its own.
-
-## Files
-
-| File | Purpose |
-| --- | --- |
-| `SilentTyping.js` | The whole plugin: metadata, typing hide, floating window and settings panel. |
-| `LICENSE` | MIT license. |
-
-## Status and caveats
-
-- **Typing hide** (2.0.0) was tested in Distra by the repo owner and works.
-- **The floating window (2.1.0) has not been tested on a device.** It was written from Distra's source and from how another plugin bundled with Distra (Let it Snow) adds an overlay. Please open an issue if something is wrong.
-- The window is attached to a specific structure of Discord's screen (the root view with the main navigator). A Discord update that changes it would stop the window from appearing; typing hide would keep working. Which settings rows are shown also depends on your Discord version.
-- When you enable the plugin while Discord is already running, the window may only appear the next time Discord redraws its main screen. A restart always works.
-- The settings screen is drawn with Discord's current design rows, then legacy form rows, then plain React Native, depending on what is found. This has not been checked on every version.
-- Compatibility is only claimed for **Distra**. The file uses the Enmity plugin format, which Distra implements, but it has not been tried on any other client.
-- Distra ships a built-in plugin called **No typing** that patches the same function. Do not enable both.
-- Client mods are unofficial and are against Discord's Terms of Service. Use them at your own risk.
+- Distra ships a built-in "No typing" plugin. Keep only one of the two enabled.
+- Message filters only hide messages on your device, and they apply to messages loaded after you switch them on. Re-open the channel to refresh it.
+- Nothing here automates your account, scrapes data or gets around Discord's safety features. Every command runs only when you use it.
 
 ## Credits and license
 
-MIT licensed, see [LICENSE](LICENSE). Distra is by [OMetaVR](https://github.com/OMetaVR/Distra). The idea of patching `startTyping` is the same one used by other "no typing" plugins such as redstonekasi's; this is an independent implementation with a settings switch and a floating toggle. The way of adding an overlay through `View.render` follows the approach of the Let it Snow plugin by Bwlok. This project is not affiliated with Discord or Distra.
+Written by kkaixzz for Distra. Several approaches follow open-source Vendetta/Revenge plugins bundled with Distra: NoIdle, NoAutoReplyMention and HideGiftButton (amsryq), HideBlockedAndIgnoredMessages (shipwr3ckd), clean-urls (nexpid) and no-typing (redstonekasi). Released under the MIT License, see [LICENSE](LICENSE).
